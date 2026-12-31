@@ -57,6 +57,9 @@ class JsonInputHandler(BaseInputHandler):
             category: 'primary' or 'compare_with'
         """
         parsed = urlparse(s3_url)
+        if parsed.scheme.lower() != "s3":
+            print("Skipping document with non-S3 URL.")
+            return None
         bucket = parsed.netloc
         if not bucket:
             print("Skipping document with no bucket.")

@@ -49,7 +49,15 @@ class JsonInputHandlerTest(unittest.TestCase):
                 "original_filename": "skip-dict.jpg",
             },
         )
-        # Paths with an empty bucket or no filename should be skipped, not downloaded.
+        # Non-S3 URLs and paths with an empty bucket or no filename should be skipped, not downloaded.
+        manifest["applicants"][0]["documents"].insert(
+            0,
+            {
+                "document_class": "id",
+                "file_path": "https://example.invalid/demo/skip.jpg",
+                "original_filename": "skip.jpg",
+            },
+        )
         manifest["applicants"][0]["documents"].insert(
             0,
             {
@@ -112,6 +120,8 @@ class JsonInputHandlerTest(unittest.TestCase):
                 sys.modules[handler_module] = previous_module
 
         # The skip message must not leak the manifest path.
+        self.assertIn("Skipping document with non-S3 URL.", output.getvalue())
+        self.assertNotIn("skip.jpg", output.getvalue())
         self.assertIn("Skipping document with no bucket.", output.getvalue())
         self.assertNotIn("extra.jpg", output.getvalue())
         self.assertIn("Skipping document with no filename.", output.getvalue())
